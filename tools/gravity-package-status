@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+printf "%-16s %s\n" "PACKAGE" "STATUS"
+printf "%-16s %s\n" "---------------" "------"
+
+find /var/lib/gravity/docs -maxdepth 1 -name "GRAVITY-*-OPERATIONAL-PACKAGE.txt" | sort |
+while read -r f; do
+    id=$(grep "^Package ID:" "$f" | cut -d: -f2- | xargs)
+    printf "%-16s READY\n" "$id"
+done

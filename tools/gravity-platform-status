@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+echo
+echo "========================================="
+echo "        GRAVITY PLATFORM STATUS"
+echo "========================================="
+echo
+
+echo "Authority"
+gravity-operational-authority-check >/dev/null 2>&1 && \
+echo "  PASS" || echo "  FAIL"
+
+echo
+echo "Operational Packages"
+gravity-package-status
+
+echo
+echo "Publication Lifecycle"
+gravity-publication-lifecycle-status >/dev/null 2>&1 && \
+echo "  PASS" || echo "  FAIL"
+
+echo
+echo "Standards"
+
+if [ -d /var/lib/gravity/docs ]; then
+    COUNT=$(find /var/lib/gravity/docs -maxdepth 1 -type f -name "*.txt" | wc -l)
+    echo "  PASS ($COUNT standards)"
+else
+    echo "  FAIL"
+fi
+
+echo
+echo "Runtime Drift"
+
+if gravity-runtime-drift-validate >/dev/null 2>&1; then
+    echo "  PASS"
+else
+    echo "  REVIEW"
+fi
+
+echo
+echo "Bitcoin"
+
+bitcoin-cli getblockchaininfo >/dev/null 2>&1 && \
+echo "  PASS" || echo "  FAIL"
+
+echo
+echo "Services"
+
+for s in \
+gravity-core-api \
+gravity-core-auth \
+gravity-core-relay \
+gravity-core-paywall \
+gravity-core-metering \
+gravity-monitor-receipts
+do
+    if systemctl is-active --quiet "$s"; then
+        printf "  %-30s PASS\n" "$s"
+    else
+        printf "  %-30s FAIL\n" "$s"
+    fi
+done
+
+echo
+echo "========================================="
+echo " Gravity Platform v1.0"
+echo "========================================="

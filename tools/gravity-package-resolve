@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ $# -eq 1 ] || {
+    echo "Usage: gravity-package-resolve <PACKAGE-ID>"
+    exit 1
+}
+
+PKG="$1"
+
+case "$PKG" in
+    GOP-RELAY-001)
+        SERVICE="gravity-core-relay"
+        ;;
+    GOP-CASE-001)
+        SERVICE="gravity-case"
+        ;;
+    GOP-CERT-001)
+        SERVICE="gravity-certification"
+        ;;
+    GOP-VERIFY-001)
+        SERVICE="gravity-verification"
+        ;;
+    GOP-PUB-001)
+        SERVICE="gravity-publication"
+        ;;
+    *)
+        echo "Unknown package."
+        exit 1
+        ;;
+esac
+
+cat <<OUT
+Package: $PKG
+
+Execution Mode:
+Delegated
+
+Resolved Service:
+$SERVICE
+OUT

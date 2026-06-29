@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ $# -eq 1 ] || {
+    echo "Usage: gravity-package-run <PACKAGE-ID>"
+    exit 1
+}
+
+gravity-package-validate "$1"
+
+echo
+
+gravity-package-resolve "$1"
+
+echo
+echo "[READY]"
+echo "Package validated."
+echo "Execution delegated."

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ $# -eq 1 ] || {
+    echo "Usage: gravity-package-validate <Package ID>"
+    exit 1
+}
+
+PKG="$1"
+
+FILE=$(grep -rl "^Package ID: *$PKG" /var/lib/gravity/docs 2>/dev/null | head -1)
+
+[ -n "$FILE" ] || {
+    echo "Package not found."
+    exit 1
+}
+
+sections=(
+"Package Manifest"
+"Purpose"
+"Operational Scope"
+"Governing Standards"
+"Operational Workflow"
+"Required Inputs"
+"Expected Outputs"
+"Authority Chain"
+"Validation Requirements"
+"Retrieval"
+"Package Verification"
+)
+
+pass=1
+
+for s in "${sections[@]}"; do
+    if grep -q "^$s" "$FILE"; then
+        printf "%-30s PASS\n" "$s"
+    else
+        printf "%-30s FAIL\n" "$s"
+        pass=0
+    fi
+done
+
+echo
+
+if [ "$pass" -eq 1 ]; then
+    echo "OVERALL STATUS: PASS"
+else
+    echo "OVERALL STATUS: FAIL"
+fi

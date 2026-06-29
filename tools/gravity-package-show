@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[ $# -eq 1 ] || {
+    echo "Usage: gravity-package-show <Package ID>"
+    exit 1
+}
+
+PKG="$1"
+
+FILE=$(grep -rl "^Package ID: *$PKG" /var/lib/gravity/docs 2>/dev/null | head -1)
+
+[ -n "$FILE" ] || {
+    echo "Package not found."
+    exit 1
+}
+
+cat "$FILE"
